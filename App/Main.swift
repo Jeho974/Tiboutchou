@@ -219,6 +219,16 @@ struct Home: View {
                   Color(red: 0.31, green: 0.23, blue: 0.43),
                 ], startPoint: .topLeading, endPoint: .bottomTrailing),
               in: RoundedRectangle(cornerRadius: 36))
+          NavigationLink {
+            Weeks(age: min(42, max(1, x.weeks)))
+          } label: {
+            VStack(alignment: .leading) {
+              Label("Semaine par semaine", systemImage: "leaf").bold()
+              if let size = Week.all.first(where: { $0.age == x.weeks })?.size {
+                Text("Repère général ≈ \(size)")
+              }
+            }
+          }
           Text("À venir").font(.title2.bold())
           if let e = entries.first(where: { $0.kind == "Agenda" && $0.date >= tick.date }) {
             Text(e.title).bold()

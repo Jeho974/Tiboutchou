@@ -56,3 +56,11 @@ extension DatingTests {
     XCTAssertEqual(result.month, 2)
   }
 }
+
+extension DatingTests {
+  func testWeeks() {
+    XCTAssertEqual(Week.all.map(\.age), Array(1...42))
+    XCTAssertEqual(Week.all.compactMap(\.source).count, 38)
+    XCTAssertEqual(Week.all.compactMap(\.size).count, 37)
+  }
+}

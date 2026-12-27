@@ -8,3 +8,6 @@
 5–7. Agenda, rappel, journal, graphique, listes et compteurs intégrés au code. Suivi français et espace partenaire partiels. Nutrition, démarches locales, congés, album PDF, mesures structurées et synchronisation Calendrier à développer.
 
 8–10. Protection système et partage texte présents. Widgets, HealthKit, App Intents, ActivityKit, CloudKit, audits, signature et livraison finale restent ouverts.
+
+## Mise à jour
+Premier lancement sur simulateur confirmé avec 3a1b7ac. Le parcours et les 3 tests de datation du commit 30fa8d3 ont réussi sur iOS. Voir TESTING.md. L’icône, le premier accueil, huit fiches alimentaires et 42 entrées hebdomadaires sont intégrés. Les fiches restent brèves et les poids semaine par semaine ne sont pas fournis. Le contrôle local de Core comprend maintenant 8 tests.
