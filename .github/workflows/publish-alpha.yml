@@ -1,0 +1,48 @@
+name: Publication de la préversion
+"on": workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.repository == 'Jeho974/Tiboutchou' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: macos-15
+    timeout-minutes: 12
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_REPO: Jeho974/Tiboutchou
+      REV: b59c4974f9f52c8473a881db24d328e2b842828d
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b59c4974f9f52c8473a881db24d328e2b842828d
+          persist-credentials: false
+      - name: Vérifier les deux exécutions et regrouper les livrables
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for run in 52071328394 52071329003; do
+            test "$(gh api "repos/$GH_REPO/actions/runs/$run" --jq '.head_sha + ":" + .conclusion + ":" + .head_branch')" = "$REV:success:main"
+          done
+          mkdir bundles
+          gh run download 52071328394 -n release-light -D archive
+          gh run download 52071329003 -n tests-light -D reports
+          git archive --prefix=Tiboutchou/ HEAD | tar -xf -
+          ditto -x -k archive/Projet-Xcode.zip Tiboutchou
+          test -f Tiboutchou/Tiboutchou.xcodeproj/project.pbxproj
+          chmod +x archive/Unsigned.xcarchive/Products/Applications/Tiboutchou.app/Tiboutchou
+          ditto -c -k --keepParent Tiboutchou bundles/Tiboutchou-Xcode.zip
+          ditto -c -k --keepParent archive/Unsigned.xcarchive bundles/Tiboutchou-Non-signee.xcarchive.zip
+          ditto -c -k --keepParent reports/tests.xcresult bundles/Tiboutchou-Tests.zip
+          cd bundles
+          for f in *.zip; do unzip -tq "$f"; done
+          shasum -a 256 *.zip > SHA256SUMS.txt
+      - name: Publier la préversion technique non signée
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.1.0-alpha.1 bundles/* --target "$REV" --prerelease \
+            --title "Tiboutchou 0.1.0 alpha 1 · Non signée" \
+            --notes "Préversion de développement. 12 tests iOS réussis. Archive ARM64 non signée, non installable directement. Voir PROGRESS.md pour les limites. Utiliser uniquement des données fictives. Aucune validation médicale."
