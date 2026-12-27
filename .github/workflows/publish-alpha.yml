@@ -60,6 +60,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.2.0-alpha.1 bundles/* --target "$REV" --prerelease \
-            --title "Tiboutchou 0.2.0 alpha 1 · Non signée" \
-            --notes "Nouvelle identité illustrée autour de La Réunion. Accueil, profil, agenda, journal, guide et outils repensés. IPA et archive ARM64 non signés, à signer avant installation. Voir PROGRESS.md pour les limites. Utiliser uniquement des données fictives. Aucune validation médicale."
+          gh release upload v0.2.0-alpha.1 bundles/*
