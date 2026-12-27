@@ -29,7 +29,7 @@ jobs:
           test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = fr.tiboutchou.app
           test ! -e "$app/embedded.mobileprovision"
           test ! -e "$app/_CodeSignature"
-          lipo -verify_arch arm64 "$app/Tiboutchou"
+          lipo "$app/Tiboutchou" -verify_arch arm64
           zip -qry Tiboutchou-Non-signe.ipa Payload -x '*/._*'
           unzip -tq Tiboutchou-Non-signe.ipa
           shasum -a 256 Tiboutchou-Non-signe.ipa > Tiboutchou-Non-signe.ipa.sha256
