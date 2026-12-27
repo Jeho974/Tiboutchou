@@ -99,7 +99,7 @@ struct Root: View {
           }
         }
       } else {
-        NavigationStack { Setup() }
+        Welcome()
       }
     }
     .privacySensitive()

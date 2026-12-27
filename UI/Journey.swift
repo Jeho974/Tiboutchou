@@ -5,6 +5,12 @@ final class Journey: XCTestCase {
     let app = XCUIApplication()
     app.launchArguments = ["-Fixture", "-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"]
     app.launch()
+    let start = app.buttons["begin"]
+    XCTAssertTrue(start.waitForExistence(timeout: 10))
+    let cover = XCTAttachment(screenshot: app.screenshot())
+    cover.lifetime = .keepAlways
+    add(cover)
+    start.tap()
     XCTAssertTrue(app.navigationBars["Tiboutchou"].waitForExistence(timeout: 10))
     let shot = XCTAttachment(screenshot: app.screenshot())
     shot.lifetime = .keepAlways
