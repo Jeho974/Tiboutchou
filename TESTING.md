@@ -19,3 +19,6 @@ Sur 189ef72, à 20 SA, la jauge affiche 49 %, le mois est 5 et les appels à cr�
 
 ## Préversion
 Le [bilan final de cette itération](Reports/b59c497/README.md) et les 16 images annotées par leur nom sont conservés dans le dépôt. Les répertoires Clair et Sombre contiennent les PNG extraits des pièces jointes XCUITest.
+
+## Interface 0.2
+Le [parcours et les tests sur ARM](https://github.com/Jeho974/Tiboutchou/actions/runs/52077784806) ont réussi après une relance liée à la capacité des runners. 11 tests unitaires et un parcours XCUITest. Les [captures claires](Reports/0.2/Clair.jpg) et [sombres](Reports/0.2/Sombre.jpg) utilisent un profil en mémoire à 20 SA. Le bouton du profil est proche du bord inférieur sur iPhone 16 et accessible par défilement. Les tailles de texte extrêmes et les sous-écrans des outils restent à contrôler. Les captures n’attestent pas le fonctionnement complet de chaque outil.
