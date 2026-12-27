@@ -31,6 +31,10 @@ final class Journey: XCTestCase {
           if !link.isHittable { app.swipeUp() }
           XCTAssertTrue(link.waitForExistence(timeout: 5))
           link.tap()
+          let title = key == "weeks" ? "Semaine par semaine" : "Rêverie"
+          XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 5))
+          // L’arbre accessible précède la fin de la transition de navigation.
+          Thread.sleep(forTimeInterval: 0.8)
           let detail = XCTAttachment(screenshot: app.screenshot())
           detail.name = key
           detail.lifetime = .keepAlways
