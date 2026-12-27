@@ -1,0 +1,21 @@
+name: ios-ci
+"on": {push: {branches: [main]}, pull_request: {}, workflow_dispatch: {}}
+permissions:
+  contents: read
+jobs:
+  ios:
+    if: github.event.repository.private == false
+    runs-on: macos-15
+    timeout-minutes: 40
+    
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash ci.sh ci light
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-light
+          path: out/
+          retention-days: 5
