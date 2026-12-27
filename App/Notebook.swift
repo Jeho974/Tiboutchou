@@ -60,7 +60,7 @@ struct Notebook: View {
           } actions: {
             Button(calendar ? "Prévoir un rendez-vous" : "Écrire dans le journal") {
               adding = true
-            }.buttonStyle(.borderedProminent)
+            }.buttonStyle(.borderedProminent).tint(Color(red: 0.53, green: 0.17, blue: 0.33)).foregroundStyle(.white)
           }
         } else {
           ContentUnavailableView.search(text: query)

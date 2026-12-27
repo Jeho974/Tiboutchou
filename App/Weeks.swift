@@ -28,3 +28,25 @@ struct Weeks: View {
     }.navigationTitle("Semaine par semaine")
   }
 }
+
+struct Reverie: View {
+  @State private var scale = 1.0
+  var body: some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 18) {
+        Text("La fin de grossesse").font(.system(.title,design:.serif))
+        Text("Illustration artistique générique, sans lien avec votre datation. Ce dessin ne représente ni une échographie ni une mesure de votre bébé.")
+          .font(.callout)
+        Image("Reverie").resizable().scaledToFit()
+          .scaleEffect(CGFloat(scale))
+          .clipShape(.rect(cornerRadius: 28))
+          .accessibilityLabel("Bébé recroquevillé, les mains près du visage, dans une bulle aux tons de pêche et de prune.")
+        HStack {
+          Image(systemName: "minus.magnifyingglass")
+          Slider(value: $scale, in: 1...2.5).accessibilityLabel("Agrandissement")
+          Image(systemName: "plus.magnifyingglass")
+        }
+      }.padding()
+    }.navigationTitle("Rêverie").navigationBarTitleDisplayMode(.inline)
+  }
+}

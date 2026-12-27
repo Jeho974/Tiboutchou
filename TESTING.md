@@ -7,3 +7,8 @@ Sur macOS, bash ci.sh tests produit le bundle xcresult. bash ci.sh screenshots d
 Le [run 52069413079](https://github.com/Jeho974/Tiboutchou/actions/runs/52069413079) a validé trois tests unitaires et un parcours XCUITest du commit 30fa8d3. Les cinq images extraites de son xcresult sont sous Reports/30fa8d3. Taille observée 1178 × 2556, mode clair. Aucune coupure évidente aux tailles par défaut. La mention « Mois 0 » est remplacée dans la version suivante. Les états vides du journal et de l’agenda ont reçu une action. Vérifier ces corrections sur les nouvelles captures ainsi que le contraste des libellés, les grandes polices et le mode sombre.
 
 ![Première série](Reports/30fa8d3/Apercu.jpg)
+
+## Contrôle en mode sombre
+Sur 189ef72, à 20 SA, la jauge affiche 49 %, le mois est 5 et les appels à créer un souvenir ou un rendez-vous sont visibles. Le fond des boutons principaux est trop clair pour le texte blanc. Une correction de teinte est intégrée dans la version suivante.
+
+![Six écrans sombres](Reports/189ef72/Sombre.jpg)

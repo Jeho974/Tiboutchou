@@ -25,6 +25,19 @@ final class Journey: XCTestCase {
       screen.name = name
       screen.lifetime = .keepAlways
       add(screen)
+      if name == "Accueil" {
+        for key in ["weeks", "art"] {
+          let link = app.buttons[key]
+          if !link.isHittable { app.swipeUp() }
+          XCTAssertTrue(link.waitForExistence(timeout: 5))
+          link.tap()
+          let detail = XCTAttachment(screenshot: app.screenshot())
+          detail.name = key
+          detail.lifetime = .keepAlways
+          add(detail)
+          app.navigationBars.buttons.firstMatch.tap()
+        }
+      }
     }
   }
 }

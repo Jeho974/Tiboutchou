@@ -228,7 +228,8 @@ struct Home: View {
                 Text("Repère général ≈ \(size)")
               }
             }
-          }
+          }.accessibilityIdentifier("weeks")
+          NavigationLink("En images · La fin de grossesse") { Reverie() }.accessibilityIdentifier("art")
           Text("À venir").font(.title2.bold())
           if let e = entries.first(where: { $0.kind == "Agenda" && $0.date >= tick.date }) {
             Text(e.title).bold()
