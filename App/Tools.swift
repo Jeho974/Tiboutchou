@@ -11,26 +11,62 @@ struct Tools: View {
   @State var error = ""
   var body: some View {
     List {
-      Section("Si vous êtes inquiète, contactez la maternité sans attendre la fin d’un comptage.") {
-        Link("SAMU · 15", destination: URL(string: "tel:15")!)
-        Link("Urgences · 112", destination: URL(string: "tel:112")!)
-      }
-      NavigationLink("Mouvements") { Counter(contractions: false) }
-      NavigationLink("Contractions") { Counter(contractions: true) }
-      NavigationLink("Suivi prénatal") { Guide() }
-      NavigationLink("Congés du secteur privé") { LeaveView(p: p, count: p.multiple ? 2 : 1) }
-      NavigationLink("Alimentation") { Nutrition() }
-      NavigationLink(p.partner.isEmpty ? "Deuxième parent" : p.partner) {
-        List {
-          Text(
-            "Prenez un moment pour demander quel soutien serait utile cette semaine. Proposez de noter ensemble les questions pour le prochain rendez-vous."
-          )
-          NavigationLink("Nos rendez-vous") { Notebook(calendar: true) }
-          ForEach(["Questions", "Projet de naissance", "Retour à la maison"], id: \.self) { name in
-            NavigationLink(name) { Checklist(kind: name) }
-          }
-        }.navigationTitle("À deux")
-      }
+      Section {
+        VStack(alignment: .leading, spacing: 18) {
+          Text("Mes essentiels").heading()
+          LazyVGrid(columns: [GridItem(.adaptive(minimum: 143), spacing: 12)], spacing: 12) {
+            NavigationLink {
+              Counter(contractions: false)
+            } label: {
+              Tile(title: "Mouvements", symbol: "figure.child", tone: .pink)
+            }
+            NavigationLink {
+              Counter(contractions: true)
+            } label: {
+              Tile(title: "Contractions", symbol: "timer", tone: .purple)
+            }
+            NavigationLink {
+              Guide()
+            } label: {
+              Tile(title: "Suivi prénatal", symbol: "stethoscope", tone: .teal)
+            }
+            NavigationLink {
+              Nutrition()
+            } label: {
+              Tile(title: "Alimentation", symbol: "leaf.fill", tone: .green)
+            }
+          }.buttonStyle(.plain)
+          VStack(alignment: .leading, spacing: 12) {
+            Text(
+              "Si vous êtes inquiète, contactez la maternité sans attendre la fin d’un comptage."
+            ).font(.subheadline)
+            HStack {
+              Link("SAMU · 15", destination: URL(string: "tel:15")!)
+              Spacer()
+              Link("Urgences · 112", destination: URL(string: "tel:112")!)
+            }.font(.subheadline.bold()).buttonStyle(.borderless)
+          }.padding(16).sheetCard()
+        }.padding(.vertical, 6)
+      }.listRowBackground(Color.clear).listRowInsets(EdgeInsets())
+      Section {
+        NavigationLink {
+          LeaveView(p: p, count: p.multiple ? 2 : 1)
+        } label: {
+          Label("Congés du secteur privé", systemImage: "calendar")
+        }
+        NavigationLink(p.partner.isEmpty ? "Deuxième parent" : p.partner) {
+          List {
+            Text(
+              "Prenez un moment pour demander quel soutien serait utile cette semaine. Proposez de noter ensemble les questions pour le prochain rendez-vous."
+            )
+            NavigationLink("Nos rendez-vous") { Notebook(calendar: true) }
+            ForEach(["Questions", "Projet de naissance", "Retour à la maison"], id: \.self) {
+              name in
+              NavigationLink(name) { Checklist(kind: name) }
+            }
+          }.navigationTitle("À deux")
+        }
+      }.listRowBackground(Color.petal)
       Section("Préparer son arrivée") {
         ForEach(
           [
@@ -65,7 +101,7 @@ struct Tools: View {
         Button("Effacer le carnet", role: .destructive) { confirm = true }
         if !error.isEmpty { Text(error) }
       }
-    }.navigationTitle("Outils")
+    }.page().listSectionSpacing(20).navigationTitle("Outils").navigationBarTitleDisplayMode(.inline)
       .confirmationDialog(
         "Effacer le profil, les entrées et les photos du carnet ?", isPresented: $confirm
       ) {
@@ -110,7 +146,7 @@ struct Checklist: View {
         }.accessibilityValue(item.done ? "Sélectionné" : "Non sélectionné")
           .swipeActions { Button("Supprimer", role: .destructive) { context.delete(item) } }
       }
-    }.navigationTitle(kind)
+    }.page().navigationTitle(kind)
   }
 }
 
@@ -147,7 +183,7 @@ struct Counter: View {
           }.swipeActions { Button("Supprimer", role: .destructive) { context.delete(item) } }
         }
       }
-    }.navigationTitle(kind).sensoryFeedback(.impact, trigger: rows.count)
+    }.page().navigationTitle(kind).sensoryFeedback(.impact, trigger: rows.count)
   }
 }
 
@@ -181,5 +217,26 @@ struct Guide: View {
           )!)
       }
     }.navigationTitle("Suivi prénatal")
+  }
+}
+
+private struct Tile: View {
+  let title: String
+  let symbol: String
+  let tone: Color
+  var body: some View {
+    VStack(alignment: .leading, spacing: 18) {
+      HStack {
+        Image(systemName: symbol).font(.title2).foregroundStyle(Color.ink)
+        Spacer()
+        Image(systemName: "arrow.up.right").font(.footnote.weight(.semibold)).foregroundStyle(
+          .secondary)
+      }
+      Text(title).font(.headline).foregroundStyle(Color.ink)
+    }.padding(16).background(
+      LinearGradient(
+        colors: [tone.opacity(0.17), tone.opacity(0.035)], startPoint: .topLeading,
+        endPoint: .bottomTrailing), in: .rect(cornerRadius: 23)
+    ).sheetCard()
   }
 }

@@ -124,125 +124,217 @@ struct Setup: View {
   @Environment(\.dismiss) var dismiss
   @State var failed = false
   var body: some View {
-    Form {
-      Section("Votre famille · facultatif") {
-        TextField("Votre prénom", text: $p.mother)
-        TextField("Deuxième parent", text: $p.partner)
-        TextField("Bébé", text: $p.baby)
-        Picker("Sexe", selection: $p.sex) {
-          ForEach(["Inconnu", "Fille", "Garçon"], id: \.self) { Text($0) }
-        }
-        Toggle("Grossesse multiple", isOn: $p.multiple)
-      }
-      Section {
-        Picker("Repère", selection: $p.method) {
-          ForEach(Method.allCases, id: \.rawValue) { Text($0.rawValue) }
-        }.onChange(of: p.method) { p.age = 0 }
-        DatePicker(p.method, selection: $p.date, displayedComponents: .date)
-          .environment(\.timeZone, TimeZone(identifier: p.zone) ?? .current)
-        if p.method == Method.scan.rawValue {
-          Stepper(
-            "\(p.age/7) SA",
-            value: Binding(get: { p.age / 7 }, set: { p.age = $0 * 7 + p.age % 7 }), in: 0...42)
-          Stepper(
-            "\(p.age%7) jours",
-            value: Binding(get: { p.age % 7 }, set: { p.age = (p.age / 7) * 7 + $0 }), in: 0...6)
-        }
-        if p.method == Method.transfer.rawValue {
-          Stepper("Embryon à J\(p.age)", value: $p.age, in: 0...7)
-        }
-      } footer: {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 18) {
+        Text("Faisons connaissance").heading()
+        Text("Votre famille · facultatif").captionLine()
+        VStack(spacing: 16) {
+          HStack {
+            Medallion(symbol: "person")
+            TextField("Votre prénom", text: $p.mother)
+          }
+          Divider()
+          HStack {
+            Medallion(symbol: "person.2")
+            TextField("Deuxième parent", text: $p.partner)
+          }
+          Divider()
+          HStack {
+            Medallion(symbol: "heart")
+            TextField("Bébé", text: $p.baby)
+          }
+          Picker("Sexe", selection: $p.sex) {
+            ForEach(["Inconnu", "Fille", "Garçon"], id: \.self) { Text($0) }
+          }
+          .pickerStyle(.segmented)
+          Toggle("Grossesse multiple", isOn: $p.multiple)
+        }.padding(18).sheetCard()
+        Text("Votre grossesse").captionLine()
+        VStack(alignment: .leading, spacing: 12) {
+          HStack {
+            Text("Datation")
+            Spacer()
+            Picker("Repère", selection: $p.method) {
+              ForEach(Method.allCases, id: \.rawValue) { Text($0.rawValue) }
+            }.onChange(of: p.method) { p.age = 0 }
+          }
+          Divider()
+          DatePicker(p.method, selection: $p.date, displayedComponents: .date)
+            .environment(\.timeZone, TimeZone(identifier: p.zone) ?? .current)
+          if p.method == Method.scan.rawValue {
+            Stepper(
+              "\(p.age/7) SA",
+              value: Binding(get: { p.age / 7 }, set: { p.age = $0 * 7 + p.age % 7 }), in: 0...42)
+            Stepper(
+              "\(p.age%7) jours",
+              value: Binding(get: { p.age % 7 }, set: { p.age = (p.age / 7) * 7 + $0 }), in: 0...6)
+          }
+          if p.method == Method.transfer.rawValue {
+            Stepper("Embryon à J\(p.age)", value: $p.age, in: 0...7)
+          }
+        }.padding(18).sheetCard()
         Text(
           "Estimation à 41 SA. Privilégiez la date de terme donnée par votre équipe, notamment en cas de grossesse multiple."
         )
-      }
-      if !(0...308).contains(p.status(.now).days)
-        || (p.date > Date() && p.method != Method.term.rawValue)
-      {
-        Text("Vérifiez votre date de référence.").foregroundStyle(.red)
-      } else {
-        Button("Enregistrer") {
-          if let original { original.copyFields(from: p) } else { context.insert(p) }
-          do {
-            try context.save()
-            dismiss()
-          } catch {
-            context.rollback()
-            failed = true
-          }
-        }.accessibilityIdentifier("save")
-      }
-      if failed { Text("Enregistrement impossible.") }
-    }.navigationTitle("Tiboutchou")
+        .font(.footnote).foregroundStyle(.secondary)
+        if !(0...308).contains(p.status(.now).days)
+          || (p.date > Date() && p.method != Method.term.rawValue)
+        {
+          Text("Vérifiez votre date de référence.").foregroundStyle(.red)
+        } else {
+          Button("Enregistrer") {
+            if let original { original.copyFields(from: p) } else { context.insert(p) }
+            do {
+              try context.save()
+              dismiss()
+            } catch {
+              context.rollback()
+              failed = true
+            }
+          }.buttonStyle(PlumButton()).accessibilityIdentifier("save")
+        }
+        if failed { Text("Enregistrement impossible.") }
+      }.padding(20)
+    }.page().scrollDismissesKeyboard(.interactively).navigationTitle("Tiboutchou")
+      .navigationBarTitleDisplayMode(.inline)
   }
 }
 
 struct Home: View {
   let p: Profile
   @Query(sort: \Entry.date) var entries: [Entry]
+  @State var writing = false
+  @State var planning = false
   var body: some View {
     TimelineView(.everyMinute) { tick in
       let x = p.status(tick.date)
+      let week = Week.all.first(where: { $0.age == x.weeks })
+      let size = week?.size
       ScrollView {
-        VStack(alignment: .leading, spacing: 22) {
-          VStack(spacing: 14) {
-            Text(p.baby.isEmpty ? (p.multiple ? "Mes bébés" : "Mon bébé") : p.baby)
-              .font(.system(.title, design: .serif))
-            ZStack {
-              Circle().stroke(.white.opacity(0.35), lineWidth: 9)
-              Circle().trim(from: 0, to: CGFloat(x.progress))
-                .stroke(.white, style: StrokeStyle(lineWidth: 9, lineCap: .round)).rotationEffect(
-                  .degrees(-90))
-              VStack {
-                Image(systemName: "heart.fill").font(.title)
-                Text("\(x.weeks) SA + \(x.days%7) j").font(.title2.bold())
-                Text(x.progress.formatted(.percent.precision(.fractionLength(0))))
-              }
-            }.frame(minHeight: 195).aspectRatio(1, contentMode: .fit).padding(.horizontal, 32)
-            Text("Trimestre \(x.trimester)")
-            if x.month > 0 {
-              Text("\(max(0,x.weeks-2)) SG · Mois \(x.month)")
-            } else {
-              Text("Avant la conception estimée")
+        VStack(alignment: .leading, spacing: 18) {
+          HStack {
+            VStack(alignment: .leading, spacing: 4) {
+              Text(tick.date, format: .dateTime.weekday(.wide).day().month(.wide)).captionLine()
+              Text(p.mother.isEmpty ? "Aujourd’hui" : "Bonjour \(p.mother)").heading()
             }
-            Text(
-              x.remaining >= 0
-                ? "Encore \(x.remaining) jours" : "Terme estimé dépassé de \(-x.remaining) j"
-            ).bold()
-            Text(x.due, style: .date)
-              .environment(\.timeZone, TimeZone(identifier: p.zone) ?? .current)
-          }.frame(maxWidth: .infinity).padding(24).foregroundStyle(.white)
-            .background(
-              LinearGradient(
-                colors: [
-                  Color(red: 0.56, green: 0.25, blue: 0.38),
-                  Color(red: 0.31, green: 0.23, blue: 0.43),
-                ], startPoint: .topLeading, endPoint: .bottomTrailing),
-              in: RoundedRectangle(cornerRadius: 36))
+            Spacer()
+            NavigationLink {
+              Setup(p: p)
+            } label: {
+              Medallion(symbol: "person.crop.circle")
+            }.accessibilityLabel("Mon profil")
+          }
+          hero(x)
+          Text("Cette semaine").heading().padding(.top, 4)
           NavigationLink {
             Weeks(age: min(42, max(1, x.weeks)))
           } label: {
-            VStack(alignment: .leading) {
-              Label("Semaine par semaine", systemImage: "leaf").bold()
-              if let size = Week.all.first(where: { $0.age == x.weeks })?.size {
-                Text("Repère général ≈ \(size)")
-              }
-            }
+            StoryRow(
+              symbol: "leaf.fill", title: size.map { "Environ \($0)" } ?? "Le guide de grossesse",
+              detail: "Découvrir les étapes du développement")
           }.accessibilityIdentifier("weeks")
-          NavigationLink("En images · La fin de grossesse") { Reverie() }.accessibilityIdentifier(
-            "art")
-          Text("À venir").font(.title2.bold())
-          if let e = entries.first(where: { $0.kind == "Agenda" && $0.date >= tick.date }) {
-            Text(e.title).bold()
-            Text(e.date.formatted())
-          } else {
-            Text("Aucun rendez-vous prévu").foregroundStyle(.secondary)
+          NavigationLink {
+            Reverie()
+          } label: {
+            HStack(spacing: 16) {
+              Image("Reverie").resizable().scaledToFill().frame(width: 82, height: 88).clipShape(
+                .rect(cornerRadius: 19))
+              VStack(alignment: .leading, spacing: 4) {
+                Text("Rêverie").font(.system(.title3, design: .serif, weight: .semibold))
+                  .foregroundStyle(Color.ink)
+                Text("La fin de grossesse en illustration").font(.subheadline).foregroundStyle(
+                  .secondary)
+              }.frame(maxWidth: .infinity, alignment: .leading)
+              Image(systemName: "arrow.up.right").padding(.trailing, 10)
+            }.padding(9).sheetCard()
+          }.accessibilityIdentifier("art")
+          Text("Mon carnet").heading()
+          Button {
+            writing = true
+          } label: {
+            StoryRow(
+              symbol: "pencil.line", title: "Écrire un souvenir",
+              detail: "Une photo, un mot, une émotion")
           }
-          NavigationLink("Mon suivi prénatal") { Guide() }
+          let next = entries.first(where: { $0.kind == "Agenda" && $0.date >= tick.date })
+          Button {
+            planning = true
+          } label: {
+            StoryRow(
+              symbol: "calendar.badge.plus", title: next?.title ?? "Ajouter un rendez-vous",
+              detail: next?.date.formatted() ?? "Choisir une date et un rappel")
+          }
+          NavigationLink {
+            Guide()
+          } label: {
+            StoryRow(
+              symbol: "stethoscope", title: "Mon suivi prénatal", detail: "Examens et consultations"
+            )
+          }
           Text("Repères indicatifs. En cas de doute, contactez votre maternité.").font(.footnote)
-        }.padding()
+            .foregroundStyle(.secondary)
+        }.buttonStyle(.plain).padding(20)
+      }.page().scrollIndicators(.hidden)
+    }.navigationTitle("Aujourd’hui").toolbar(.hidden, for: .navigationBar)
+      .sheet(isPresented: $writing) { Editor(calendar: false, date: .now) }
+      .sheet(isPresented: $planning) { Editor(calendar: true, date: .now) }
+  }
+  func hero(_ x: Dating) -> some View {
+    VStack(spacing: 0) {
+      VStack(alignment: .leading, spacing: 8) {
+        Text(p.baby.isEmpty ? (p.multiple ? "Mes bébés" : "Mon bébé") : p.baby)
+          .font(.subheadline.bold()).padding(.horizontal, 13).padding(.vertical, 7).background(
+            .black.opacity(0.39), in: Capsule())
+        Spacer(minLength: 56)
+        Text("\(x.weeks) SA + \(x.days%7) j").font(
+          .system(.largeTitle, design: .serif, weight: .bold))
+        if x.month > 0 {
+          Text("\(max(0,x.weeks-2)) SG    ·    Mois \(x.month)    ·    Trimestre \(x.trimester)")
+            .font(.subheadline.weight(.medium))
+        } else {
+          Text("Avant la conception estimée")
+        }
+      }.foregroundStyle(.white).padding(20).frame(
+        maxWidth: .infinity, minHeight: 205, alignment: .leading
+      )
+      .background {
+        GeometryReader { g in
+          Image("Lagon").resizable().scaledToFill().frame(
+            width: g.size.width, height: g.size.height
+          ).clipped()
+            .overlay(
+              LinearGradient(
+                colors: [
+                  .clear, .black.opacity(0.06),
+                  Color(red: 0.19, green: 0.04, blue: 0.14).opacity(0.92),
+                ], startPoint: .top, endPoint: .bottom))
+        }
       }
-    }.navigationTitle(p.mother.isEmpty ? "Aujourd’hui" : "Bonjour \(p.mother)")
-      .toolbar { NavigationLink("Profil") { Setup(p: p) } }
+      VStack(alignment: .leading, spacing: 10) {
+        HStack {
+          Text(
+            x.remaining >= 0 ? "Encore \(x.remaining) jours" : "Terme dépassé de \(-x.remaining) j"
+          ).font(.headline)
+          Spacer()
+          Text(x.progress, format: .percent.precision(.fractionLength(0))).font(.headline)
+            .foregroundStyle(Color.accentColor)
+        }
+        GeometryReader { g in
+          Capsule().fill(Color.accentColor.opacity(0.12)).overlay(alignment: .leading) {
+            Capsule().fill(
+              LinearGradient(
+                colors: [.orange, .pink, .berry], startPoint: .leading, endPoint: .trailing)
+            )
+            .frame(width: g.size.width * CGFloat(x.progress))
+          }
+        }.frame(height: 7)
+        HStack {
+          Text("Terme estimé")
+          Spacer()
+          Text(x.due, style: .date).environment(
+            \.timeZone, TimeZone(identifier: p.zone) ?? .current)
+        }.font(.subheadline).foregroundStyle(.secondary)
+      }.padding(20)
+    }.foregroundStyle(Color.ink).clipShape(.rect(cornerRadius: 26)).sheetCard()
   }
 }

@@ -30,14 +30,28 @@ struct Notebook: View {
   }
   var body: some View {
     List {
+      Section {
+        VStack(alignment: .leading, spacing: 10) {
+          Text(calendar ? "Mes rendez-vous" : "Mes souvenirs").heading()
+          if !calendar {
+            Landscape(name: "Carnet", height: 177).clipShape(.rect(cornerRadius: 24))
+            if all.contains(where: { $0.kind == "Journal" }) {
+              Button("Écrire une page") { adding = true }.buttonStyle(PlumButton())
+            }
+          }
+        }.padding(.vertical, 4)
+      }.listRowBackground(Color.clear).listRowInsets(EdgeInsets())
       if calendar {
-        DatePicker("Jour", selection: $date, displayedComponents: .date).datePickerStyle(.graphical)
-        Picker("Période", selection: $period) {
-          Text("Jour").tag(0)
-          Text("Semaine").tag(1)
-          Text("Tout").tag(2)
-        }.pickerStyle(.segmented)
-      } else {
+        Section {
+          DatePicker("Jour", selection: $date, displayedComponents: .date).datePickerStyle(
+            .graphical)
+          Picker("Période", selection: $period) {
+            Text("Jour").tag(0)
+            Text("Semaine").tag(1)
+            Text("Tout").tag(2)
+          }.pickerStyle(.segmented)
+        }.listRowBackground(Color.petal)
+      } else if all.contains(where: { $0.kind == "Journal" }) {
         Section {
           Toggle("Photos uniquement", isOn: $photosOnly)
           if !items.isEmpty {
@@ -70,21 +84,20 @@ struct Notebook: View {
       }
       if items.isEmpty {
         if query.isEmpty {
-          ContentUnavailableView {
-            Label(
-              calendar ? "Du temps libre" : "Votre première page",
-              systemImage: calendar ? "calendar" : "book.pages")
-          } description: {
+          VStack(alignment: .leading, spacing: 13) {
+            Text(calendar ? "Un moment libre" : "Votre première page").font(
+              .system(.title2, design: .serif, weight: .semibold)
+            ).foregroundStyle(Color.ink)
             Text(
               calendar
-                ? "Aucun rendez-vous sur cette période."
-                : "Une pensée, une photo ou une mesure pour garder une trace de cette journée.")
-          } actions: {
-            Button(calendar ? "Prévoir un rendez-vous" : "Écrire dans le journal") {
-              adding = true
-            }.buttonStyle(.borderedProminent).tint(Color(red: 0.53, green: 0.17, blue: 0.33))
-              .foregroundStyle(.white)
-          }
+                ? "Aucun rendez-vous pour cette période."
+                : (photosOnly
+                  ? "Aucune photo pour le moment."
+                  : "Quel petit moment de cette journée aimeriez-vous raconter à votre bébé ?")
+            ).foregroundStyle(.secondary)
+            Button(calendar ? "Prévoir un rendez-vous" : "Écrire dans le journal") { adding = true }
+              .buttonStyle(PlumButton())
+          }.padding(.vertical, 10).listRowBackground(Color.petal)
         } else {
           ContentUnavailableView.search(text: query)
         }
@@ -107,7 +120,8 @@ struct Notebook: View {
           }
         }
       }
-    }.navigationTitle(calendar ? "Agenda" : "Journal")
+    }.page().listSectionSpacing(16).navigationTitle(calendar ? "Agenda" : "Journal")
+      .navigationBarTitleDisplayMode(.inline)
       .fileExporter(
         isPresented: $exporting, document: document, contentType: .pdf,
         defaultFilename: "Mes souvenirs"
@@ -116,8 +130,16 @@ struct Notebook: View {
         document = nil
       }
       .alert("Échec de l’export", isPresented: $exportFailed) { Button("Fermer", role: .cancel) {} }
-      .searchable(text: $query, prompt: "Rechercher")
-      .toolbar { Button("Ajouter", systemImage: "plus") { adding = true } }
+      .searchable(
+        text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: "Rechercher"
+      )
+      .toolbar {
+        Button {
+          adding = true
+        } label: {
+          Image(systemName: "plus.circle.fill").font(.title2)
+        }.accessibilityLabel("Ajouter")
+      }
       .sheet(isPresented: $adding) { Editor(calendar: calendar, date: calendar ? date : .now) }
   }
 }
@@ -161,7 +183,7 @@ struct Editor: View {
           busy = true
           Task { await save() }
         }.disabled(busy)
-      }.navigationTitle(calendar ? "Rendez-vous" : "Mon souvenir")
+      }.page().navigationTitle(calendar ? "Rendez-vous" : "Mon souvenir")
     }
   }
   @MainActor func save() async {
