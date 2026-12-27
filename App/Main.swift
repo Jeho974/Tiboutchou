@@ -114,6 +114,9 @@ struct Setup: View {
   init(p: Profile? = nil) {
     original = p
     let draft = Profile()
+    if ProcessInfo.processInfo.arguments.contains("-Fixture") {
+      draft.date = Calendar.current.date(byAdding: .day, value: -140, to: .now) ?? .now
+    }
     if let p { draft.copyFields(from: p) }
     _p = State(initialValue: draft)
   }

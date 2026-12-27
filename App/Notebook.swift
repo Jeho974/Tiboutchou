@@ -49,7 +49,23 @@ struct Notebook: View {
           }
         }
       }
-      if items.isEmpty { Text("Aucune entrée pour cette sélection").foregroundStyle(.secondary) }
+      if items.isEmpty {
+        if query.isEmpty {
+          ContentUnavailableView {
+            Label(calendar ? "Du temps libre" : "Votre première page",
+                  systemImage: calendar ? "calendar" : "book.pages")
+          } description: {
+            Text(calendar ? "Aucun rendez-vous sur cette période." :
+                 "Une pensée, une photo ou une mesure pour garder une trace de cette journée.")
+          } actions: {
+            Button(calendar ? "Prévoir un rendez-vous" : "Écrire dans le journal") {
+              adding = true
+            }.buttonStyle(.borderedProminent)
+          }
+        } else {
+          ContentUnavailableView.search(text: query)
+        }
+      }
       ForEach(items) { e in
         VStack(alignment: .leading, spacing: 8) {
           Text(e.date.formatted()).font(.caption).foregroundStyle(.secondary)

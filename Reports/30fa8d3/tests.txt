@@ -1,0 +1,9 @@
+Test Case '-[Unit.DatingTests testBounds]' started.
+Test Case '-[Unit.DatingTests testBounds]' passed (0.121 seconds).
+Test Case '-[Unit.DatingTests testMethods]' started.
+Test Case '-[Unit.DatingTests testMethods]' passed (0.004 seconds).
+Test Case '-[Unit.DatingTests testZones]' started.
+Test Case '-[Unit.DatingTests testZones]' passed (0.001 seconds).
+Test Case '-[Journey.Journey testLaunch]' started.
+Test Case '-[Journey.Journey testLaunch]' passed (18.586 seconds).
+** TEST SUCCEEDED **
