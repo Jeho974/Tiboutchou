@@ -18,6 +18,7 @@ struct Tools: View {
       NavigationLink("Mouvements") { Counter(contractions: false) }
       NavigationLink("Contractions") { Counter(contractions: true) }
       NavigationLink("Suivi prénatal") { Guide() }
+      NavigationLink("Congés du secteur privé") { LeaveView(p: p, count: p.multiple ? 2 : 1) }
       NavigationLink("Alimentation") { Nutrition() }
       NavigationLink(p.partner.isEmpty ? "Deuxième parent" : p.partner) {
         List {
@@ -153,6 +154,17 @@ struct Counter: View {
 struct Guide: View {
   var body: some View {
     List {
+      Section("Sept visites prénatales") {
+        Text(
+          "Avant la fin du troisième mois, prévoyez le premier examen et vérifiez la déclaration de grossesse avec votre professionnel. Confirmez sa réception auprès de la CAF et de votre caisse d’assurance maladie."
+        )
+        Text(
+          "Du quatrième au neuvième mois, une visite par mois est prévue. Au cinquième mois, le suivi comprend notamment une prise de sang et une échographie qui examine la morphologie et la croissance."
+        )
+        Link(
+          "Service Public · examens",
+          destination: URL(string: "https://www.service-public.fr/particuliers/vosdroits/F963")!)
+      }
       Section("Suivi en France") {
         Text(
           "Après la première consultation, prévoyez un rendez-vous par mois. Demandez à votre médecin ou sage-femme quand réaliser les échographies et les analyses biologiques."

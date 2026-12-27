@@ -64,3 +64,18 @@ extension DatingTests {
     XCTAssertEqual(Week.all.compactMap(\.size).count, 37)
   }
 }
+
+extension DatingTests {
+  func testBasicLeave() {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = zone
+    for (count, third, days, partner) in [
+      (1, false, 112, 25), (1, true, 182, 25), (2, false, 238, 32), (3, false, 322, 32),
+    ] {
+      let leave = Leave(term: day("2024-04-04"), babies: count, thirdOrMore: third, zone: zone)
+      XCTAssertEqual(leave.partnerDays, partner)
+      XCTAssertEqual(
+        calendar.dateComponents([.day], from: leave.start, to: leave.resumption).day, days)
+    }
+  }
+}

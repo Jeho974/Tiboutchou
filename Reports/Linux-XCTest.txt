@@ -1,17 +1,19 @@
-Test Case 'DatingTests.testBeforeConception' started at 2026-12-27 06:42:37.568
-Test Case 'DatingTests.testBeforeConception' passed (0.009 seconds)
-Test Case 'DatingTests.testBounds' started at 2026-12-27 06:42:37.577
-Test Case 'DatingTests.testBounds' passed (0.231 seconds)
-Test Case 'DatingTests.testEndOfMonth' started at 2026-12-27 06:42:37.808
+Test Case 'DatingTests.testBasicLeave' started at 2026-12-27 06:51:01.707
+Test Case 'DatingTests.testBasicLeave' passed (0.006 seconds)
+Test Case 'DatingTests.testBeforeConception' started at 2026-12-27 06:51:01.714
+Test Case 'DatingTests.testBeforeConception' passed (0.107 seconds)
+Test Case 'DatingTests.testBounds' started at 2026-12-27 06:51:01.821
+Test Case 'DatingTests.testBounds' passed (0.106 seconds)
+Test Case 'DatingTests.testEndOfMonth' started at 2026-12-27 06:51:01.927
 Test Case 'DatingTests.testEndOfMonth' passed (0.001 seconds)
-Test Case 'DatingTests.testMethods' started at 2026-12-27 06:42:37.809
-Test Case 'DatingTests.testMethods' passed (0.103 seconds)
-Test Case 'DatingTests.testPastTerm' started at 2026-12-27 06:42:37.913
+Test Case 'DatingTests.testMethods' started at 2026-12-27 06:51:01.928
+Test Case 'DatingTests.testMethods' passed (0.002 seconds)
+Test Case 'DatingTests.testPastTerm' started at 2026-12-27 06:51:01.930
 Test Case 'DatingTests.testPastTerm' passed (0.001 seconds)
-Test Case 'DatingTests.testSummerTime' started at 2026-12-27 06:42:37.914
+Test Case 'DatingTests.testSummerTime' started at 2026-12-27 06:51:01.931
 Test Case 'DatingTests.testSummerTime' passed (0.001 seconds)
-Test Case 'DatingTests.testWeeks' started at 2026-12-27 06:42:37.915
+Test Case 'DatingTests.testWeeks' started at 2026-12-27 06:51:01.932
 Test Case 'DatingTests.testWeeks' passed (0.001 seconds)
-Test Case 'DatingTests.testZones' started at 2026-12-27 06:42:37.915
+Test Case 'DatingTests.testZones' started at 2026-12-27 06:51:01.933
 Test Case 'DatingTests.testZones' passed (0.001 seconds)
-	 Executed 8 tests, with 0 failures (0 unexpected) in 0.348 (0.348) seconds
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.227 (0.227) seconds
