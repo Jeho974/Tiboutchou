@@ -7,11 +7,17 @@ jobs:
     if: github.event.repository.private == false
     runs-on: macos-15
     timeout-minutes: 40
-    
+
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Inventaire et génération XcodeGen
+        timeout-minutes: 8
+        run: bash ci.sh prepare
+      - name: Démarrage du simulateur
+        timeout-minutes: 6
+        run: bash ci.sh boot light
       - run: bash ci.sh ci light
       - uses: actions/upload-artifact@v4
         if: always()

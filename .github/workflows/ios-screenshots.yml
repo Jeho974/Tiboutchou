@@ -12,6 +12,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Inventaire et génération XcodeGen
+        timeout-minutes: 8
+        run: bash ci.sh prepare
+      - name: Démarrage du simulateur
+        timeout-minutes: 6
+        run: bash ci.sh boot ${{ matrix.theme }}
       - run: bash ci.sh screenshots ${{ matrix.theme }}
       - uses: actions/upload-artifact@v4
         if: always()
