@@ -13,3 +13,6 @@ Le workflow de livraison génère une archive non signée, inutilisable directem
 [Télécharger le projet Xcode, les résultats et l’archive non signée](https://github.com/Jeho974/Tiboutchou/releases/tag/v0.1.0-alpha.1). Le ZIP Tiboutchou-Xcode inclut le projet généré. Les archives automatiques de sources GitHub nécessitent XcodeGen.
 
 [Captures claires](Reports/b59c497/Clair) · [Captures sombres](Reports/b59c497/Sombre) · [Bilan](Reports/b59c497/README.md)
+
+## Interface 0.2
+Le projet Xcode produit par le runner de compilation est aussi disponible sur main. Ouvrir Tiboutchou.xcodeproj pour utiliser le schéma partagé. Après une modification de project.yml ou de l’inventaire des sources, lancer `xcodegen generate` puis `bash project-inputs.sh > project-inputs.txt` et versionner les changements du projet. Les runners vérifient cet inventaire avant de réutiliser le projet.

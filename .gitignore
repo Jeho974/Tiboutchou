@@ -1,6 +1,8 @@
 .build/
 .swiftpm/
 *.xcodeproj/
+!Tiboutchou.xcodeproj/
+xcuserdata/
 out/
 DerivedData/
 *.p12

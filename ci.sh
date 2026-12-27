@@ -8,8 +8,12 @@ if [[ $1 == prepare ]]; then
 sw_vers
 xcodebuild -version
 xcrun simctl list runtimes
-command -v xcodegen || brew install xcodegen
-xcodegen generate
+if [[ -f Tiboutchou.xcodeproj/project.pbxproj ]] && bash project-inputs.sh | cmp -s - project-inputs.txt; then
+  echo "Projet Xcode déjà généré"
+else
+  command -v xcodegen || brew install xcodegen
+  xcodegen generate
+fi
 ditto -c -k --keepParent Tiboutchou.xcodeproj out/Projet-Xcode.zip
 exit
 fi

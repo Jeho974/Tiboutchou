@@ -1,0 +1,17 @@
+52f3545a481262a29ec8bbc4b5836d3b2588a45e0d8cdf262c8c5749ed929871  project.yml
+App/Album.swift
+App/Assets.xcassets
+App/LeaveView.swift
+App/Main.swift
+App/Notebook.swift
+App/Nutrition.swift
+App/Style.swift
+App/Tools.swift
+App/Weeks.swift
+App/Welcome.swift
+Core/Dating.swift
+Core/Leave.swift
+Core/Week.swift
+Tests/DatingTests.swift
+Tests/PersistenceTests.swift
+UI/Journey.swift
