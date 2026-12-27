@@ -1,0 +1,36 @@
+name: IPA non signé alpha 1
+"on": workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.repository == 'Jeho974/Tiboutchou' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: macos-15
+    permissions:
+      contents: write
+    timeout-minutes: 10
+    env:
+      GH_REPO: Jeho974/Tiboutchou
+      TAG: v0.1.0-alpha.1
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Vérifier et emballer la version ARM64 publiée
+        run: |
+          set -euo pipefail
+          test "$(gh release view "$TAG" --json targetCommitish -q .targetCommitish)" = b59c4974f9f52c8473a881db24d328e2b842828d
+          gh release download "$TAG" -p Tiboutchou-Non-signee.xcarchive.zip -p SHA256SUMS.txt
+          grep 'Tiboutchou-Non-signee.xcarchive.zip$' SHA256SUMS.txt | shasum -a 256 -c -
+          ditto -x -k Tiboutchou-Non-signee.xcarchive.zip .
+          mkdir Payload
+          mv Unsigned.xcarchive/Products/Applications/Tiboutchou.app Payload/
+          app=Payload/Tiboutchou.app
+          test -x "$app/Tiboutchou"
+          test "$(plutil -extract DTPlatformName raw "$app/Info.plist")" = iphoneos
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = fr.tiboutchou.app
+          test ! -e "$app/embedded.mobileprovision"
+          test ! -e "$app/_CodeSignature"
+          lipo -verify_arch arm64 "$app/Tiboutchou"
+          zip -qry Tiboutchou-Non-signe.ipa Payload -x '*/._*'
+          unzip -tq Tiboutchou-Non-signe.ipa
+          shasum -a 256 Tiboutchou-Non-signe.ipa > Tiboutchou-Non-signe.ipa.sha256
+          gh release upload "$TAG" Tiboutchou-Non-signe.ipa Tiboutchou-Non-signe.ipa.sha256
