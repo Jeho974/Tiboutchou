@@ -16,3 +16,5 @@ Le workflow de livraison génère une archive non signée, inutilisable directem
 
 ## Interface 0.2
 Le projet Xcode produit par le runner de compilation est aussi disponible sur main. Ouvrir Tiboutchou.xcodeproj pour utiliser le schéma partagé. Après une modification de project.yml ou de l’inventaire des sources, lancer `xcodegen generate` puis `bash project-inputs.sh > project-inputs.txt` et versionner les changements du projet. Les runners vérifient cet inventaire avant de réutiliser le projet.
+
+[Préversion 0.2.0 alpha 1](https://github.com/Jeho974/Tiboutchou/releases/tag/v0.2.0-alpha.1) · [Aperçu clair](Reports/0.2/Clair.jpg) · [Aperçu sombre](Reports/0.2/Sombre.jpg) · [Résultats iOS](Reports/0.2/iOS.txt)
