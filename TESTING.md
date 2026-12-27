@@ -16,3 +16,6 @@ Sur 189ef72, à 20 SA, la jauge affiche 49 %, le mois est 5 et les appels à cr�
 [Les deux jobs du 189ef72](https://github.com/Jeho974/Tiboutchou/actions/runs/52070219301) ont réussi. L’aperçu clair correspond à l’iPhone 16 et le sombre à l’iPhone 16 Pro Max. Le journal et l’agenda ont chacun une action d’ajout accessible sur les deux écrans. La rubrique sous « À venir » demande de faire défiler sur le plus petit modèle. Les champs du profil et les légendes sont à revoir avec Augmenter le contraste.
 
 ![Six écrans clairs](Reports/189ef72/Clair.jpg)
+
+## Préversion
+Le [bilan final de cette itération](Reports/b59c497/README.md) et les 16 images annotées par leur nom sont conservés dans le dépôt. Les répertoires Clair et Sombre contiennent les PNG extraits des pièces jointes XCUITest.

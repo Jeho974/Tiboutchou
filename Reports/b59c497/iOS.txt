@@ -1,0 +1,13 @@
+Test Case '-[Unit.DatingTests testBasicLeave]' passed (0.009 seconds).
+Test Case '-[Unit.DatingTests testBeforeConception]' passed (0.002 seconds).
+Test Case '-[Unit.DatingTests testBounds]' passed (0.140 seconds).
+Test Case '-[Unit.DatingTests testEndOfMonth]' passed (0.001 seconds).
+Test Case '-[Unit.DatingTests testMethods]' passed (0.002 seconds).
+Test Case '-[Unit.DatingTests testPastTerm]' passed (0.001 seconds).
+Test Case '-[Unit.DatingTests testSummerTime]' passed (0.003 seconds).
+Test Case '-[Unit.DatingTests testWeeks]' passed (0.002 seconds).
+Test Case '-[Unit.DatingTests testZones]' passed (0.001 seconds).
+Test Case '-[Unit.PersistenceTests testAlbumPagination]' passed (0.116 seconds).
+Test Case '-[Unit.PersistenceTests testSaveReadErase]' passed (0.050 seconds).
+Test Case '-[Journey.Journey testLaunch]' passed (28.748 seconds).
+** TEST SUCCEEDED **

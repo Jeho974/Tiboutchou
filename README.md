@@ -8,3 +8,8 @@ Sur Mac avec Xcode 16.4 et le simulateur iOS 18.5, installer XcodeGen avec Homeb
 [Exécutions et artefacts](https://github.com/Jeho974/Tiboutchou/actions) · [Avancement](PROGRESS.md) · [Confidentialité](PRIVACY.md)
 
 Le workflow de livraison génère une archive non signée, inutilisable directement sur iPhone. Pour une distribution, enregistrer un identifiant unique dans Apple Developer, sélectionner l’équipe dans Signing & Capabilities, reconstruire une archive signée et utiliser Distribute App dans Organizer. Aucune signature automatique ni clé dans ce dépôt.
+
+## Préversion 0.1.0 alpha 1
+[Télécharger le projet Xcode, les résultats et l’archive non signée](https://github.com/Jeho974/Tiboutchou/releases/tag/v0.1.0-alpha.1). Le ZIP Tiboutchou-Xcode inclut le projet généré. Les archives automatiques de sources GitHub nécessitent XcodeGen.
+
+[Captures claires](Reports/b59c497/Clair) · [Captures sombres](Reports/b59c497/Sombre) · [Bilan](Reports/b59c497/README.md)
