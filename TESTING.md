@@ -12,3 +12,7 @@ Le [run 52069413079](https://github.com/Jeho974/Tiboutchou/actions/runs/52069413
 Sur 189ef72, à 20 SA, la jauge affiche 49 %, le mois est 5 et les appels à créer un souvenir ou un rendez-vous sont visibles. Le fond des boutons principaux est trop clair pour le texte blanc. Une correction de teinte est intégrée dans la version suivante.
 
 ![Six écrans sombres](Reports/189ef72/Sombre.jpg)
+
+[Les deux jobs du 189ef72](https://github.com/Jeho974/Tiboutchou/actions/runs/52070219301) ont réussi. L’aperçu clair correspond à l’iPhone 16 et le sombre à l’iPhone 16 Pro Max. Le journal et l’agenda ont chacun une action d’ajout accessible sur les deux écrans. La rubrique sous « À venir » demande de faire défiler sur le plus petit modèle. Les champs du profil et les légendes sont à revoir avec Augmenter le contraste.
+
+![Six écrans clairs](Reports/189ef72/Clair.jpg)

@@ -40,7 +40,9 @@ struct Welcome: View {
             Setup()
           } label: {
             Text("Créer mon carnet").bold().frame(maxWidth: .infinity)
-          }.accessibilityIdentifier("begin").buttonStyle(.borderedProminent).tint(Color(red: 0.53, green: 0.17, blue: 0.33)).foregroundStyle(.white).controlSize(.large)
+          }.accessibilityIdentifier("begin").buttonStyle(.borderedProminent).tint(
+            Color(red: 0.53, green: 0.17, blue: 0.33)
+          ).foregroundStyle(.white).controlSize(.large)
         }.padding(24)
       }
       .onAppear {

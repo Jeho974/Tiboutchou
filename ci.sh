@@ -10,6 +10,7 @@ xcodebuild -version
 xcrun simctl list runtimes
 command -v xcodegen || brew install xcodegen
 xcodegen generate
+ditto -c -k --keepParent Tiboutchou.xcodeproj out/Projet-Xcode.zip
 exit
 fi
 if [[ ! -d Tiboutchou.xcodeproj ]]; then bash ci.sh prepare; fi

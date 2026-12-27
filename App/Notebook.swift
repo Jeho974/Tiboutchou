@@ -2,6 +2,7 @@ import Charts
 import PhotosUI
 import SwiftData
 import SwiftUI
+import UniformTypeIdentifiers
 import UserNotifications
 
 struct Notebook: View {
@@ -13,9 +14,14 @@ struct Notebook: View {
   @State var adding = false
   @State var selected: Date?
   @State var period = 0
+  @State private var document: Album?
+  @State private var exporting = false
+  @State private var exportFailed = false
+  @State private var photosOnly = false
   var items: [Entry] {
     all.filter {
       $0.kind == (calendar ? "Agenda" : "Journal")
+        && (!photosOnly || $0.photo != nil)
         && (query.isEmpty || $0.title.localizedCaseInsensitiveContains(query))
         && (!calendar || period == 2
           || Calendar.current.isDate(
@@ -32,6 +38,19 @@ struct Notebook: View {
           Text("Tout").tag(2)
         }.pickerStyle(.segmented)
       } else {
+        Section {
+          Toggle("Photos uniquement", isOn: $photosOnly)
+          if !items.isEmpty {
+            Button("Exporter la sélection en PDF") {
+              document = Album(entries: items)
+              exporting = true
+            }
+          }
+        } footer: {
+          Text(
+            "Le PDF inclut les photos, les notes et les mesures visibles. Choisissez un emplacement privé."
+          )
+        }
         let weights = items.filter { $0.value != nil }
         if !weights.isEmpty {
           Section("Poids · kg") {
@@ -52,15 +71,19 @@ struct Notebook: View {
       if items.isEmpty {
         if query.isEmpty {
           ContentUnavailableView {
-            Label(calendar ? "Du temps libre" : "Votre première page",
-                  systemImage: calendar ? "calendar" : "book.pages")
+            Label(
+              calendar ? "Du temps libre" : "Votre première page",
+              systemImage: calendar ? "calendar" : "book.pages")
           } description: {
-            Text(calendar ? "Aucun rendez-vous sur cette période." :
-                 "Une pensée, une photo ou une mesure pour garder une trace de cette journée.")
+            Text(
+              calendar
+                ? "Aucun rendez-vous sur cette période."
+                : "Une pensée, une photo ou une mesure pour garder une trace de cette journée.")
           } actions: {
             Button(calendar ? "Prévoir un rendez-vous" : "Écrire dans le journal") {
               adding = true
-            }.buttonStyle(.borderedProminent).tint(Color(red: 0.53, green: 0.17, blue: 0.33)).foregroundStyle(.white)
+            }.buttonStyle(.borderedProminent).tint(Color(red: 0.53, green: 0.17, blue: 0.33))
+              .foregroundStyle(.white)
           }
         } else {
           ContentUnavailableView.search(text: query)
@@ -85,6 +108,14 @@ struct Notebook: View {
         }
       }
     }.navigationTitle(calendar ? "Agenda" : "Journal")
+      .fileExporter(
+        isPresented: $exporting, document: document, contentType: .pdf,
+        defaultFilename: "Mes souvenirs"
+      ) { result in
+        if case .failure = result { exportFailed = true }
+        document = nil
+      }
+      .alert("Échec de l’export", isPresented: $exportFailed) { Button("Fermer", role: .cancel) {} }
       .searchable(text: $query, prompt: "Rechercher")
       .toolbar { Button("Ajouter", systemImage: "plus") { adding = true } }
       .sheet(isPresented: $adding) { Editor(calendar: calendar, date: calendar ? date : .now) }
@@ -112,6 +143,14 @@ struct Editor: View {
         if calendar {
           Toggle("Rappel 30 minutes avant", isOn: $reminder)
         } else {
+          Menu("Ajouter un ressenti") {
+            ForEach(
+              ["Joie", "Inquiétude", "Fatigue", "Énergie", "Nausées", "Douleur", "Sommeil agité"],
+              id: \.self
+            ) { tag in
+              Button(tag) { note += (note.isEmpty ? "" : " · ") + tag }
+            }
+          }
           TextField("Poids en kg", text: $weight).keyboardType(.decimalPad)
           PhotosPicker(
             photo == nil ? "Joindre une photo" : "Changer la photo", selection: $photo,

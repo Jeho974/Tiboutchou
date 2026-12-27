@@ -1,5 +1,6 @@
 #if os(iOS)
   import SwiftData
+  import PDFKit
   import XCTest
   @testable import Tiboutchou
 
@@ -23,6 +24,18 @@
       let check = ModelContext(store)
       XCTAssertEqual(try check.fetchCount(FetchDescriptor<Entry>()), 0)
       XCTAssertEqual(try check.fetchCount(FetchDescriptor<Profile>()), 0)
+    }
+  }
+#endif
+
+#if os(iOS)
+  extension PersistenceTests {
+    @MainActor func testAlbumPagination() throws {
+      let entry = Entry(
+        "Journal", String(repeating: "Un souvenir fictif. ", count: 500) + "Dernière page")
+      let result = try XCTUnwrap(PDFDocument(data: Album(entries: [entry]).bytes))
+      XCTAssertGreaterThan(result.pageCount, 1)
+      XCTAssertTrue(result.string?.contains("Dernière page") == true)
     }
   }
 #endif
