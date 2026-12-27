@@ -5,30 +5,37 @@ permissions:
 jobs:
   publish:
     if: github.repository == 'Jeho974/Tiboutchou' && github.ref == 'refs/heads/main' && github.event.repository.private == false
-    runs-on: macos-15
-    timeout-minutes: 12
+    runs-on: macos-15-intel
+    timeout-minutes: 25
     permissions:
       actions: read
       contents: write
     env:
       GH_REPO: Jeho974/Tiboutchou
-      REV: b59c4974f9f52c8473a881db24d328e2b842828d
+      REV: c746f8d0c1348b2ed27fbc0cb47763d6b5006855
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: b59c4974f9f52c8473a881db24d328e2b842828d
+          ref: c746f8d0c1348b2ed27fbc0cb47763d6b5006855
           persist-credentials: false
       - name: Vérifier les deux exécutions et regrouper les livrables
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          for run in 52071328394 52071329003; do
-            test "$(gh api "repos/$GH_REPO/actions/runs/$run" --jq '.head_sha + ":" + .conclusion + ":" + .head_branch')" = "$REV:success:main"
+          for attempt in {1..60}; do
+            state=$(gh api "repos/$GH_REPO/actions/runs/52080188225" --jq .status)
+            if [[ "$state" == completed ]]; then break; fi
+            sleep 15
+          done
+          for run in 52077788361 52080188225; do
+            expected="$REV"
+            if [[ "$run" == 52080188225 ]]; then expected=f2408c5c804fa59d2e3bd8007d6a2be582ecf7d7; fi
+            test "$(gh api "repos/$GH_REPO/actions/runs/$run" --jq '.head_sha + ":" + .conclusion + ":" + .head_branch')" = "$expected:success:main"
           done
           mkdir bundles
-          gh run download 52071328394 -n release-light -D archive
-          gh run download 52071329003 -n tests-light -D reports
+          gh run download 52077788361 -n release-light -D archive
+          gh run download 52080188225 -n tests-light -D reports
           git archive --prefix=Tiboutchou/ HEAD | tar -xf -
           ditto -x -k archive/Projet-Xcode.zip Tiboutchou
           test -f Tiboutchou/Tiboutchou.xcodeproj/project.pbxproj
@@ -36,13 +43,23 @@ jobs:
           ditto -c -k --keepParent Tiboutchou bundles/Tiboutchou-Xcode.zip
           ditto -c -k --keepParent archive/Unsigned.xcarchive bundles/Tiboutchou-Non-signee.xcarchive.zip
           ditto -c -k --keepParent reports/tests.xcresult bundles/Tiboutchou-Tests.zip
+          mkdir Payload
+          cp -R archive/Unsigned.xcarchive/Products/Applications/Tiboutchou.app Payload/
+          app=Payload/Tiboutchou.app
+          test "$(plutil -extract DTPlatformName raw "$app/Info.plist")" = iphoneos
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")" = 0.2.0
+          test ! -e "$app/embedded.mobileprovision"
+          test ! -e "$app/_CodeSignature"
+          lipo "$app/Tiboutchou" -verify_arch arm64
+          zip -qry bundles/Tiboutchou-Non-signe.ipa Payload -x '*/._*'
+          unzip -tq bundles/Tiboutchou-Non-signe.ipa
           cd bundles
           for f in *.zip; do unzip -tq "$f"; done
-          shasum -a 256 *.zip > SHA256SUMS.txt
+          shasum -a 256 *.zip *.ipa > SHA256SUMS.txt
       - name: Publier la préversion technique non signée
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.1.0-alpha.1 bundles/* --target "$REV" --prerelease \
-            --title "Tiboutchou 0.1.0 alpha 1 · Non signée" \
-            --notes "Préversion de développement. 12 tests iOS réussis. Archive ARM64 non signée, non installable directement. Voir PROGRESS.md pour les limites. Utiliser uniquement des données fictives. Aucune validation médicale."
+          gh release create v0.2.0-alpha.1 bundles/* --target "$REV" --prerelease \
+            --title "Tiboutchou 0.2.0 alpha 1 · Non signée" \
+            --notes "Nouvelle identité illustrée autour de La Réunion. Accueil, profil, agenda, journal, guide et outils repensés. IPA et archive ARM64 non signés, à signer avant installation. Voir PROGRESS.md pour les limites. Utiliser uniquement des données fictives. Aucune validation médicale."

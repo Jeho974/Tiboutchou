@@ -16,3 +16,10 @@ Observation des deux premiers visuels de présentation et de la description publ
 | [Journal](https://apps.apple.com/fr/app/id6447391597) | Photos mises en avant et invitation à écrire | Proposer une première entrée dans l’état vide |
 
 L’illustration Rêverie, générée pour ce projet, évoque la fin de grossesse. Elle n’est pas synchronisée avec la semaine sélectionnée. L’anatomie est stylisée et ne doit pas servir de référence clinique.
+
+## Édition 0.2
+L’identité du carnet s’inspire du littoral réunionnais. Maman, Lagon et Carnet sont trois créations générées pour cette version, intégrées au catalogue hors connexion. Aucune personne réelle ou photo de famille n’a été fournie.
+
+La couverture place le portrait au-dessus du titre. Le paysage accueille la datation, avec un voile sombre derrière les chiffres. La seule image fœtale reste accessible séparément pour éviter de l’associer à la semaine affichée. La date de terme et le nombre de jours sont séparés du paysage pour conserver un contraste stable.
+
+Les couleurs paper, petal et ink suivent le mode du système. La couleur berry est réservée au fond des actions principales et s’associe à un texte blanc. Les titres en sérif, les petits titres espacés et les textes système distinguent les niveaux de lecture. Feuilleter le guide émet un retour haptique. L’animation d’entrée de la couverture respecte Réduire les animations.
