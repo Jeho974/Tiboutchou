@@ -18,6 +18,7 @@ struct Tools: View {
       NavigationLink("Mouvements") { Counter(contractions: false) }
       NavigationLink("Contractions") { Counter(contractions: true) }
       NavigationLink("Suivi prénatal") { Guide() }
+      NavigationLink("Alimentation") { Nutrition() }
       NavigationLink(p.partner.isEmpty ? "Deuxième parent" : p.partner) {
         List {
           Text(
