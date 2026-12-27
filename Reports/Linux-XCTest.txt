@@ -1,0 +1,15 @@
+Test Case 'DatingTests.testBeforeConception' started at 2026-12-27 06:34:43.350
+Test Case 'DatingTests.testBeforeConception' passed (0.005 seconds)
+Test Case 'DatingTests.testBounds' started at 2026-12-27 06:34:43.356
+Test Case 'DatingTests.testBounds' passed (0.219 seconds)
+Test Case 'DatingTests.testEndOfMonth' started at 2026-12-27 06:34:43.575
+Test Case 'DatingTests.testEndOfMonth' passed (0.001 seconds)
+Test Case 'DatingTests.testMethods' started at 2026-12-27 06:34:43.576
+Test Case 'DatingTests.testMethods' passed (0.002 seconds)
+Test Case 'DatingTests.testPastTerm' started at 2026-12-27 06:34:43.578
+Test Case 'DatingTests.testPastTerm' passed (0.001 seconds)
+Test Case 'DatingTests.testSummerTime' started at 2026-12-27 06:34:43.579
+Test Case 'DatingTests.testSummerTime' passed (0.001 seconds)
+Test Case 'DatingTests.testZones' started at 2026-12-27 06:34:43.580
+Test Case 'DatingTests.testZones' passed (0.001 seconds)
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.231 (0.231) seconds
